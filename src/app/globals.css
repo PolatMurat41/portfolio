@@ -9,6 +9,8 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -42,7 +44,10 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* One accent for the whole site, readable with dark text in both themes. */
 :root {
+  --signal: oklch(0.7 0.205 41);
+  --signal-foreground: oklch(0.16 0.02 41);
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -118,6 +123,8 @@
 
   body {
     @apply bg-background text-foreground;
+    /* clip, not hidden: full-bleed strips ignore the scrollbar and sticky must work */
+    overflow-x: clip;
   }
 
   html {
@@ -252,4 +259,82 @@
     @apply border-b-0;
   }
 
+}
+
+@layer components {
+  .display,
+  .display-hero,
+  .display-footer {
+    font-family: var(--font-archivo), sans-serif;
+    font-stretch: 118%;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .display {
+    line-height: 1.02;
+  }
+
+  .display-hero {
+    font-size: clamp(3.4rem, 18.5vw, 7rem);
+    line-height: 0.88;
+    letter-spacing: -0.05em;
+  }
+
+  @media (min-width: 768px) {
+    .display-hero {
+      font-size: min(13vw, 10.5rem, 23svh);
+    }
+  }
+
+  /* The footer name is printed in the same dots as the background. */
+  .display-footer {
+    font-size: min(21vw, 15.8rem);
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+    padding-bottom: 0.06em;
+    white-space: nowrap;
+    color: transparent;
+    background-image: radial-gradient(circle, var(--foreground) 2.1px, transparent 2.5px);
+    background-size: 6px 6px;
+    background-clip: text;
+    -webkit-background-clip: text;
+  }
+
+  .full-bleed {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+
+  .about-copy > p:first-child {
+    font-size: 1.35em;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+    color: var(--foreground);
+  }
+
+  .marquee {
+    animation: marquee 60s linear infinite;
+  }
+
+  .marquee-reverse {
+    animation-direction: reverse;
+  }
+
+  .marquee-group:hover .marquee {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      animation: none;
+    }
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
 }

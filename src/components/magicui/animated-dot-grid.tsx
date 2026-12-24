@@ -41,6 +41,7 @@ uniform float u_time;
 uniform float u_cell;
 uniform float u_square;
 uniform vec3 u_color;
+uniform vec3 u_spark;
 uniform float u_maxOpacity;
 uniform vec2 u_mouse;
 uniform float u_mouseStrength;
@@ -83,7 +84,10 @@ void main() {
   alpha += glow * glow * u_mouseStrength * (0.25 + level) * 0.6;
 
   alpha = clamp(alpha, 0.0, 1.0);
-  gl_FragColor = vec4(u_color * alpha, alpha);
+  // A scattered few dots, and those nearest the pointer, take the accent.
+  float spark = max(step(0.994, seed) * 0.9, glow * u_mouseStrength * step(0.55, seed));
+  alpha = mix(alpha, min(1.0, alpha * 2.2), step(0.994, seed));
+  gl_FragColor = vec4(mix(u_color, u_spark, spark) * alpha, alpha);
 }
 `;
 
@@ -178,6 +182,7 @@ export function AnimatedDotGrid({
       cell: uniform("u_cell"),
       square: uniform("u_square"),
       color: uniform("u_color"),
+      spark: uniform("u_spark"),
       maxOpacity: uniform("u_maxOpacity"),
       mouse: uniform("u_mouse"),
       mouseStrength: uniform("u_mouseStrength"),
@@ -211,7 +216,11 @@ export function AnimatedDotGrid({
       gl.uniform1f(u.cell, Math.max(2, Math.round((squareSize + gridGap) * dpr)));
     };
 
-    const applyColor = () => gl.uniform3f(u.color, ...resolveRgb(color, container));
+    const applyColor = () => {
+      gl.uniform3f(u.color, ...resolveRgb(color, container));
+      // A grid given its own colour stays single-coloured.
+      gl.uniform3f(u.spark, ...resolveRgb(color ?? "var(--signal)", container));
+    };
 
     const draw = (now: number) => {
       const seconds = reducedMotion.matches ? 0 : ((now - start) / 1000) * speed;

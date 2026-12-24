@@ -9,7 +9,13 @@ export function SiteFooter({ name }: { name?: string }) {
   const t = translations[language].footer;
 
   return (
-    <footer className="mt-20 flex flex-col items-center justify-between gap-3 border-t pt-6 text-xs text-muted-foreground sm:flex-row">
+    <footer className="mt-28 sm:mt-40">
+      {name && (
+        <p aria-hidden className="display-footer select-none">
+          {name.split(" ")[0].toLocaleUpperCase("tr")}
+        </p>
+      )}
+      <div className="flex flex-col items-center justify-between gap-3 border-t pt-6 text-sm text-muted-foreground sm:flex-row">
       <p>
         © {new Date().getFullYear()} {name} · {t.rights}
       </p>
@@ -24,6 +30,7 @@ export function SiteFooter({ name }: { name?: string }) {
         {t.backToTop}
         <ArrowUp className="size-3.5 transition-transform group-hover:-translate-y-0.5" />
       </a>
+      </div>
     </footer>
   );
 }

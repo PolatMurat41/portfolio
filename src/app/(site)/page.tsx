@@ -29,10 +29,10 @@ export default async function Page() {
       }}
       education={education}
       skills={skills}
-      workComponent={<WorkSection />}
-      projectsComponent={<ProjectsSection />}
-      articlesComponent={<ArticlesSection />}
-      hackathonsComponent={<HackathonsSection />}
+      workComponent={<WorkSection key="WorkSection" />}
+      projectsComponent={<ProjectsSection key="ProjectsSection" />}
+      articlesComponent={<ArticlesSection key="ArticlesSection" />}
+      hackathonsComponent={<HackathonsSection key="HackathonsSection" />}
     />
   );
 }

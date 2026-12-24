@@ -5,11 +5,12 @@ import { ScrollProgress } from "@/components/scroll-progress";
 import { SiteFooter } from "@/components/site-footer";
 import { getChatbotPublicConfig } from "@/lib/chatbot/settings";
 import { getProfile } from "@/lib/data";
+import { MotionProvider } from "@/components/motion-provider";
 
-// Dots stay fully visible along the top and side edges and are toned down
-// behind the centred content column so text keeps its contrast.
+// Dots cover the whole viewport, strongest along the top and edges and a
+// little quieter behind the content so text keeps its contrast.
 const BACKGROUND_MASK =
-  "linear-gradient(to bottom, black, transparent 40%), linear-gradient(to right, black, rgba(0,0,0,0.45) 28%, rgba(0,0,0,0.45) 72%, black)";
+  "linear-gradient(to bottom, black, transparent 45%), linear-gradient(to right, black, rgba(0,0,0,0.5) 22%, rgba(0,0,0,0.5) 78%, black)";
 
 export default async function SiteLayout({
   children,
@@ -22,6 +23,7 @@ export default async function SiteLayout({
   ]);
 
   return (
+    <MotionProvider>
     <ChatProvider config={chatbot}>
       <ScrollProgress />
       <div aria-hidden className="pointer-events-none fixed inset-0 z-0">
@@ -35,11 +37,12 @@ export default async function SiteLayout({
           style={{ maskImage: BACKGROUND_MASK, WebkitMaskImage: BACKGROUND_MASK }}
         />
       </div>
-      <div className="relative z-10 max-w-2xl mx-auto py-12 pb-24 sm:py-24 px-6">
+      <div className="relative z-10 mx-auto max-w-6xl px-5 pb-28 pt-12 sm:px-8">
         {children}
         <SiteFooter name={profile?.name} />
       </div>
       <Navbar />
     </ChatProvider>
+    </MotionProvider>
   );
 }

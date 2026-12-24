@@ -4,7 +4,7 @@ import { LanguageProvider } from "@/context/language-context";
 import { getProfile } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 // All content (profile, work, blog, etc.) is admin-editable and read from
@@ -23,6 +23,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-mono",
+});
+
+// Width axis included: headings are set in the expanded cut.
+const archivo = Archivo({
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
+  variable: "--font-archivo",
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -75,7 +82,8 @@ export default function RootLayout({
         className={cn(
           "min-h-screen bg-background font-sans antialiased relative",
           geist.variable,
-          geistMono.variable
+          geistMono.variable,
+          archivo.variable
         )}
       >
         <ThemeProvider attribute="class" defaultTheme="light">

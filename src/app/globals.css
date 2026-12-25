@@ -264,6 +264,7 @@
 @layer components {
   .display,
   .display-hero,
+  .display-initials,
   .display-footer {
     font-family: var(--font-archivo), sans-serif;
     font-stretch: 118%;
@@ -289,6 +290,7 @@
   }
 
   /* The footer name is printed in the same dots as the background. */
+  .display-initials,
   .display-footer {
     font-size: min(21vw, 15.8rem);
     line-height: 0.8;
@@ -300,6 +302,16 @@
     background-size: 6px 6px;
     background-clip: text;
     -webkit-background-clip: text;
+  }
+
+  .display-initials {
+    font-size: min(24vw, 13rem);
+  }
+
+  @media (min-width: 768px) {
+    .display-initials {
+      font-size: min(14vw, 12rem);
+    }
   }
 
   .full-bleed {

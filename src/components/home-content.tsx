@@ -88,6 +88,7 @@ export function HomeContent({
           <HalftonePortrait
             src={profile.avatarUrl}
             alt={profile.name}
+            initials={profile.initials}
             className="mx-auto aspect-[4/5] w-[min(74vw,330px)] [mask-image:linear-gradient(black_72%,transparent_98%)] md:absolute md:bottom-0 md:right-0 md:w-[min(48%,570px)] md:[mask-image:none]"
           />
           <div className="pointer-events-none relative -mt-6 md:mt-0">

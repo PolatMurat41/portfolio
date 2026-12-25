@@ -7,6 +7,8 @@ import { useEffect, useRef, useState } from "react";
 interface HalftonePortraitProps {
   src: string;
   alt: string;
+  /** Printed in dots when the photo can't be loaded at all. */
+  initials: string;
   className?: string;
 }
 
@@ -37,24 +39,29 @@ function findBackdrop(data: Uint8ClampedArray, cols: number, rows: number) {
       queue.push(i);
     }
   };
-  for (let x = 0; x < cols; x++) add(x);
+  // The top corners show the backdrop; hair may well touch the edge between.
+  const left = 0;
+  const right = cols - 1;
+  for (let x = 0; x < cols; x++) if (distance(x, x < cols / 2 ? left : right) < 60) add(x);
   for (let y = 0; y < rows * 0.55; y++) {
-    if (distance(y * cols, 0) < 120) add(y * cols);
-    if (distance(y * cols + cols - 1, cols - 1) < 120) add(y * cols + cols - 1);
+    if (distance(y * cols, left) < 120) add(y * cols);
+    if (distance(y * cols + right, right) < 120) add(y * cols + right);
   }
   while (queue.length) {
     const i = queue.pop()!;
     const x = i % cols;
     const y = (i - x) / cols;
     const spread = (j: number) => {
-      if (!backdrop[j] && distance(i, j) < 42) add(j);
+      if (!backdrop[j] && distance(i, j) < 42 && Math.min(distance(j, left), distance(j, right)) < 170) add(j);
     };
     if (x > 0) spread(i - 1);
     if (x < cols - 1) spread(i + 1);
     if (y > 0) spread(i - cols);
     if (y < rows - 1) spread(i + cols);
   }
-  return backdrop;
+  // Little left standing means it ate into the subject: keep the full photo.
+  const removed = backdrop.reduce((sum, v) => sum + v, 0) / backdrop.length;
+  return removed > 0.8 ? new Uint8Array(cols * rows) : backdrop;
 }
 
 function sample(image: HTMLImageElement, cols: number, rows: number): Dots | null {
@@ -90,9 +97,10 @@ function sample(image: HTMLImageElement, cols: number, rows: number): Dots | nul
 }
 
 /** The profile photo redrawn as a live halftone that parts around the pointer. */
-export function HalftonePortrait({ src, alt, className }: HalftonePortraitProps) {
+export function HalftonePortrait({ src, alt, initials, className }: HalftonePortraitProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState(false);
+  const [missing, setMissing] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -235,8 +243,17 @@ export function HalftonePortrait({ src, alt, className }: HalftonePortraitProps)
     };
   }, [src]);
 
+  if (missing) {
+    return (
+      <div role="img" aria-label={alt} className={cn("flex items-end justify-center md:justify-end", className)}>
+        <span aria-hidden className="display-initials">
+          {initials}
+        </span>
+      </div>
+    );
+  }
   if (failed) {
-    return <img src={src} alt={alt} className={cn("rounded-3xl object-cover object-top grayscale", className)} />;
+    return <img src={src} alt={alt} onError={() => setMissing(true)} className={cn("rounded-3xl object-cover object-top grayscale", className)} />;
   }
   return <canvas ref={canvasRef} role="img" aria-label={alt} className={cn("text-foreground", className)} />;
 }
